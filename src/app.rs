@@ -580,8 +580,10 @@ mod tests {
             req: &DnsRequest,
             _next: Next<'_, DnsContext, DnsRequest, DnsResponse, DnsError>,
         ) -> Result<DnsResponse, DnsError> {
-            let mut res =
-                DnsResponse::new_with_max_ttl(req.query().original().to_owned(), Vec::<Record>::new());
+            let mut res = DnsResponse::new_with_max_ttl(
+                req.query().original().to_owned(),
+                Vec::<Record>::new(),
+            );
             res.set_response_code(self.0);
             Ok(res)
         }
@@ -600,8 +602,17 @@ mod tests {
 
     #[tokio::test]
     async fn an_upstream_rcode_reaches_the_client() {
-        assert_eq!(rcode_seen_by_client(ResponseCode::ServFail).await, ResponseCode::ServFail);
-        assert_eq!(rcode_seen_by_client(ResponseCode::NXDomain).await, ResponseCode::NXDomain);
-        assert_eq!(rcode_seen_by_client(ResponseCode::NoError).await, ResponseCode::NoError);
+        assert_eq!(
+            rcode_seen_by_client(ResponseCode::ServFail).await,
+            ResponseCode::ServFail
+        );
+        assert_eq!(
+            rcode_seen_by_client(ResponseCode::NXDomain).await,
+            ResponseCode::NXDomain
+        );
+        assert_eq!(
+            rcode_seen_by_client(ResponseCode::NoError).await,
+            ResponseCode::NoError
+        );
     }
 }

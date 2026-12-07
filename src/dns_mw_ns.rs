@@ -685,7 +685,11 @@ fn filter_ip_answers(
     ip_filter: impl Fn(&IpAddr) -> bool,
     ip_alias: &IpMap<Arc<[IpAddr]>>,
 ) -> Result<DnsResponse, LookupError> {
-    if lookup.answers().iter().all(|r| r.data().ip_addr().is_none()) {
+    if lookup
+        .answers()
+        .iter()
+        .all(|r| r.data().ip_addr().is_none())
+    {
         return Ok(lookup);
     }
 
@@ -965,12 +969,21 @@ mod tests {
             .await
             .unwrap();
             assert_eq!(res.response_code(), ResponseCode::NoError);
-            assert_eq!(res.authorities().len(), 1, "the SOA-carrying NODATA should win");
+            assert_eq!(
+                res.authorities().len(),
+                1,
+                "the SOA-carrying NODATA should win"
+            );
         }
 
         #[tokio::test]
         async fn errors_only_return_an_error() {
-            let res = fastest_response(vec![after(0, error()), after(5, error())], RecordType::A, GRACE).await;
+            let res = fastest_response(
+                vec![after(0, error()), after(5, error())],
+                RecordType::A,
+                GRACE,
+            )
+            .await;
             assert!(res.is_err());
         }
     }
@@ -1013,7 +1026,10 @@ mod tests {
         }
 
         fn alias(from: &str, to: &[&str]) -> IpMap<Arc<[IpAddr]>> {
-            IpMap::from_iter([(ip(from), to.iter().map(|s| ip(s)).collect::<Arc<[IpAddr]>>())])
+            IpMap::from_iter([(
+                ip(from),
+                to.iter().map(|s| ip(s)).collect::<Arc<[IpAddr]>>(),
+            )])
         }
 
         fn summary(res: &DnsResponse) -> Vec<(String, RecordType, Option<IpAddr>)> {
@@ -1075,7 +1091,10 @@ mod tests {
         fn every_address_ignored_is_not_a_cname_only_answer() {
             let res = filter_ip_answers(cname_chain(), RecordType::A, |_| false, &IpMap::default());
 
-            assert!(res.is_err(), "a CNAME without addresses must not pass as an answer");
+            assert!(
+                res.is_err(),
+                "a CNAME without addresses must not pass as an answer"
+            );
         }
 
         #[test]
